@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>DEVMOBILE🚀</title>
+<style>
+  :root{
+    --bg:#111; /* nền sáng hơn một chút */
+    --card-bg: rgba(0,0,0,0.55);
+    --accent-red-1:#ff2d2d;
+    --accent-red-2:#ff7300;
+    --accent-gray-1:#8f8f8f;
+    --accent-gray-2:#cfcfcf;
+    --muted:#f5b7b7;
+    --white:#fff;
+    --group-radius:12px;
+  }
+  html,body{
+    margin:0;height:100%;background:var(--bg);color:var(--white);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    overflow-x:hidden;overflow-y:hidden;
+  }
+  .container{
+    max-width:420px;margin:0 auto;padding:20px;box-sizing:border-box;
+    min-height:100vh;display:flex;flex-direction:column;gap:16px;
+    justify-content:center;align-items:center;
+    position:relative;z-index:2;
+  }
+
+  /* border động */
+  .bordered{position:relative;border-radius:var(--group-radius);background:var(--card-bg);}
+  .bordered::before{content:"";position:absolute;inset:0;border-radius:var(--group-radius);padding:2px;
+    background:linear-gradient(90deg,var(--accent-red-1),var(--accent-red-2),var(--accent-red-1));
+    background-size:200% 200%;animation:borderMove 3s linear infinite;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}
+  .bordered.gray::before{background:linear-gradient(90deg,var(--accent-gray-1),var(--accent-gray-2),var(--accent-gray-1));}
+  @keyframes borderMove{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+
+  /* key card */
+  .key-card{padding:16px;display:flex;flex-direction:column;gap:12px;transition:.36s;}
+  .key-card.hidden{opacity:0;transform:translateY(-8px);pointer-events:none;}
+  .card-title{font-weight:800;font-size:18px;color:var(--accent-red-1);text-align:center;}
+  .key-row{display:flex;gap:8px;}
+  input#keyInput{flex:1;padding:10px 12px;font-size:16px;border-radius:8px;background:rgba(0,0,0,0.55);color:var(--white);border:1px solid rgba(255,255,255,0.06);}
+  button#unlockBtn{padding:10px 12px;border-radius:8px;background:var(--accent-red-1);color:#000;font-weight:700;border:none;cursor:pointer;}
+
+  /* panel */
+  .panel{display:none;flex-direction:column;gap:12px;max-height:calc(100vh - 48px);overflow-y:auto;padding:6px 0;}
+  .panel.show{display:flex;animation:panelIn .32s ease;}
+  @keyframes panelIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* bảng mới trong panel */
+  .sub-header{
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+    padding:18px 20px;font-weight:800;font-size:20px;
+    background:rgba(255,255,255,0.12);
+    border-radius:14px;
+    color:var(--accent-red-1);
+    margin:0 8px 10px 8px;
+  }
+  .sub-header .period{
+    font-size:14px;
+    font-weight:500;
+    margin-top:6px;
+    color:var(--muted);
+  }
+
+  /* feature group */
+  .feature-group{padding:12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;}
+  .feature{display:flex;justify-content:space-between;align-items:center;min-height:56px;}
+  .feature .meta{display:flex;flex-direction:column;gap:4px;}
+  .feature .title{font-weight:700;}
+  .feature .note{font-size:13px;color:var(--muted);}
+  hr{border:none;height:1px;background:rgba(255,255,255,0.12);margin:4px 0;}
+
+  /* toggle */
+  .toggle{width:46px;height:24px;border-radius:12px;background:rgba(255,255,255,0.12);position:relative;cursor:pointer;flex-shrink:0;}
+  .knob{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:all .18s;}
+  .toggle.on{background:linear-gradient(90deg,#ff2d2d,#ff7300);}
+  .toggle.on .knob{left:24px;background:#300;}
+
+  /* sliders */
+  .slider-group{display:flex;flex-direction:column;gap:12px;}
+  .slider-wrap{padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .slider-label{font-weight:700;}
+  .slider-note{font-size:13px;color:var(--muted);}
+  .slider-value{text-align:right;font-size:13px;color:var(--accent-red-2);font-weight:700;}
+  input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:5px;background:linear-gradient(270deg,red,orange,yellow,green,blue,indigo,violet,red);background-size:400% 400%;animation:rainbow 8s linear infinite;outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;border:2px solid #000;}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;border:2px solid #000;}
+  @keyframes rainbow{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+  /* snow effect */
+  .snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden;}
+  .flake{position:absolute;top:-10px;color:white;font-size:10px;opacity:.8;animation:fall linear infinite;}
+  @keyframes fall{
+    to{transform:translateY(110vh);}
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="container">
+  <!-- key card -->
+  <div id="keyCard" class="key-card bordered">
+    <div class="card-title">DEVMOBILE 🚀</div>
+    <div class="key-row">
+      <input id="keyInput" type="password" placeholder="Nhập key..." />
+      <button id="unlockBtn">Open</button>
+    </div>
+    <div style="font-size:13px;color:var(--muted);text-align:center;">Vui lòng nhập key!!</div>
+  </div>
+
+  <!-- panel -->
+  <div id="panel" class="panel" aria-hidden="true">
+
+    <!-- bảng mới -->
+    <div class="sub-header">
+      DEVMOBILE 🚀
+      <div class="period">Key period : N/N</div>
+    </div>
+
+    <!-- group 1 -->
+    <div class="feature-group bordered gray">
+      <div class="feature">
+        <div class="meta"><div class="title">Sensitivity Boost</div><div class="note">Sensi increase, optimize sensitivity</div></div>
+        <div class="toggle" data-key="SensitivityBoost"><div class="knob"></div></div>
+      </div>
+      <hr>
+      <div class="feature">
+        <div class="meta"><div class="title">Touch Boost</div><div class="note">Enhanced touch, fix lag</div></div>
+        <div class="toggle" data-key="TouchBoost"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <!-- group 2 -->
+    <div class="feature-group bordered gray">
+      <div class="feature">
+        <div class="meta"><div class="title">Optimizer</div><div class="note">System optimization</div></div>
+        <div class="toggle" data-key="Optimizer"><div class="knob"></div></div>
+      </div>
+      <hr>
+      <div class="feature">
+        <div class="meta"><div class="title">Haptic Boost</div><div class="note">Increased sense of touch</div></div>
+        <div class="toggle" data-key="HapticBoost"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <!-- group 3 -->
+    <div class="feature-group bordered gray">
+      <div class="feature">
+        <div class="meta"><div class="title">Aim Head</div><div class="note">Helps grip the head better</div></div>
+        <div class="toggle" data-key="AimHead"><div class="knob"></div></div>
+      </div>
+      <hr>
+      <div class="feature">
+        <div class="meta"><div class="title">Aim Lock</div><div class="note">Target lock head</div></div>
+        <div class="toggle" data-key="AimLock"><div class="knob"></div></div>
+      </div>
+      <hr>
+      <div class="feature">
+        <div class="meta"><div class="title">Virtual Mind</div><div class="note">The virtual mind appears on the screen</div></div>
+        <div class="toggle" data-key="VirtualMind"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <!-- sliders -->
+    <div class="feature-group bordered gray slider-group">
+      <div class="slider-wrap">
+        <div class="slider-label">FPS</div>
+        <input id="fpsSlider" type="range" min="60" max="240" value="120">
+        <div class="slider-value"><span id="fpsValue">120</span> FPS</div>
+        <div class="slider-note">Adjust FPS</div>
+      </div>
+      <hr>
+      <div class="slider-wrap">
+        <div class="slider-label">DPI</div>
+        <input id="dpiSlider" type="range" min="0" max="120" value="60">
+        <div class="slider-value"><span id="dpiValue">60</span> DPI</div>
+        <div class="slider-note">DPI adjustment</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SECRET = "devmobiledemo";
+const keyInput=document.getElementById('keyInput');
+const unlockBtn=document.getElementById('unlockBtn');
+const keyCard=document.getElementById('keyCard');
+const panel=document.getElementById('panel');
+
+function showPanel(){
+  keyCard.classList.add('hidden');
+  setTimeout(()=> keyCard.style.display="none",360);
+  panel.style.display="flex";
+  panel.classList.add('show');
+  panel.setAttribute('aria-hidden','false');
+}
+function tryUnlock(){
+  if(keyInput.value===SECRET){showPanel();}
+  else{
+    keyInput.value="";
+    keyInput.focus();
+    keyCard.animate([{boxShadow:'0 0 0 0 rgba(255,0,0,0)'},{boxShadow:'0 0 8px 2px rgba(255,0,0,0.6)'}],{duration:250,direction:'alternate'});
+  }
+}
+unlockBtn.addEventListener('click',tryUnlock);
+keyInput.addEventListener('keydown',e=>{if(e.key==="Enter")tryUnlock();});
+
+document.querySelectorAll('.toggle').forEach(t=>{
+  t.addEventListener('click',()=>toggle(t));
+  t.addEventListener('keydown',e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(t);}});
+});
+function toggle(el){const on=el.classList.toggle('on');el.setAttribute('aria-checked',on?"true":"false");}
+
+// sliders
+const fpsSlider=document.getElementById("fpsSlider");
+const fpsValue=document.getElementById("fpsValue");
+fpsSlider.addEventListener("input",()=>{fpsValue.textContent=fpsSlider.value;});
+const dpiSlider=document.getElementById("dpiSlider");
+const dpiValue=document.getElementById("dpiValue");
+dpiSlider.addEventListener("input",()=>{dpiValue.textContent=dpiSlider.value;});
+
+// snow effect (chậm và nhỏ hơn)
+function createSnow(){
+  const snow=document.getElementById("snow");
+  const flake=document.createElement("div");
+  flake.className="flake";
+  flake.textContent="❄";
+  flake.style.left=Math.random()*100+"vw";
+  flake.style.fontSize=(Math.random()*8+6)+"px"; // nhỏ hơn
+  flake.style.animationDuration=(Math.random()*7+9)+"s"; // chậm hơn
+  snow.appendChild(flake);
+  setTimeout(()=>flake.remove(),15000);
+}
+setInterval(createSnow,300);
+</script>
+</body>
+</html>
